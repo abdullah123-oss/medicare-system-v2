@@ -1,3 +1,4 @@
+// controllers/auth/resetPassword.js
 import User from "../../models/User.model.js";
 import Otp from "../../models/Otp.model.js";
 import bcrypt from "bcryptjs";
@@ -9,21 +10,25 @@ export const resetPassword = async (req, res) => {
 
     const hashedOtp = crypto.createHash("sha256").update(otp).digest("hex");
 
-    const record = await Otp.findOne({ email, otp: hashedOtp, purpose:"reset" });
-    if (!record) return res.status(400).json({ message: "Invalid OTP" });
-    if (record.expiresAt < Date.now())
-      return res.status(400).json({ message: "OTP Expired" });
+    const record = await Otp.findOne({
+      email,
+      otp: hashedOtp,
+      purpose: "reset",
+      expiresAt: { $gt: Date.now() }
+    });
 
-    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    if (!record)
+      return res.status(400).json({ message: "Invalid or expired OTP" });
 
-    await User.updateOne({ email }, { passwordHash: hashedPassword });
+    const passwordHash = await bcrypt.hash(newPassword, 10);
 
-    await Otp.deleteMany({ email, purpose:"reset" }); // remove used OTPs
+    await User.updateOne({ email }, { passwordHash });
 
-    return res.json({ message: "Password reset successful. You can now login." });
+    await Otp.deleteMany({ email, purpose: "reset" });
 
-  } catch (error) {
-    console.log(error);
-    return res.status(500).json({ message: "Server error" });
+    res.json({ message: "Password reset successful" });
+  } catch (err) {
+    console.error("Reset Password Error:", err);
+    res.status(500).json({ message: "Server error" });
   }
 };

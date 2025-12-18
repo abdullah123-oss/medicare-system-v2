@@ -1,3 +1,4 @@
+// middlewares/authMiddleware.js
 import jwt from "jsonwebtoken";
 
 export const protect = (req, res, next) => {
@@ -10,16 +11,25 @@ export const protect = (req, res, next) => {
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = decoded; // { id, role }
+
+    // decoded = { id, role, iat, exp }
+    req.user = {
+      id: decoded.id,
+      role: decoded.role
+    };
+
     next();
   } catch (error) {
     return res.status(403).json({ message: "Invalid or expired token" });
   }
 };
 
-// Role-Based Access Control (RBAC)
+// ---------- RBAC ----------
 export const authorizeRoles = (...roles) => {
   return (req, res, next) => {
+    if (!req.user)
+      return res.status(401).json({ message: "Unauthorized" });
+
     if (!roles.includes(req.user.role))
       return res.status(403).json({ message: "Access denied" });
 

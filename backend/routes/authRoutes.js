@@ -1,22 +1,29 @@
+// routes/authRoutes.js
 import express from "express";
 import passport from "../config/passport.js";
-import { register } from "../controllers/auth/registerWithOtp.js";
+
+import { registerWithOtp } from "../controllers/auth/registerWithOtp.js";
 import { verifyOtp } from "../controllers/auth/verifyOtp.js";
-import { login, getMe } from "../controllers/authController.js";
-import { protect } from "../middlewares/authMiddleware.js";
+import { login } from "../controllers/auth/login.js";
+import { getMe } from "../controllers/auth/getMe.js";
 import { forgotPassword } from "../controllers/auth/forgotPassword.js";
 import { resetPassword } from "../controllers/auth/resetPassword.js";
 
+import { protect } from "../middlewares/authMiddleware.js";
+
 const router = express.Router();
 
-router.post("/register", register);
+// ---------- AUTH ----------
+router.post("/register", registerWithOtp);
 router.post("/verify-otp", verifyOtp);
 router.post("/login", login);
 router.get("/me", protect, getMe);
+
+// ---------- PASSWORD ----------
 router.post("/forgot-password", forgotPassword);
 router.post("/reset-password", resetPassword);
 
-// Social login with Google
+// ---------- GOOGLE AUTH ----------
 router.get(
   "/google",
   passport.authenticate("google", { scope: ["profile", "email"] })
@@ -36,4 +43,3 @@ router.get(
 );
 
 export default router;
-

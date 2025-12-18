@@ -1,16 +1,16 @@
 import React from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 
-import Login from "../pages/auth/Login";
-import Register from "../pages/auth/Register";
-import VerifyOtp from "../pages/auth/VerifyOtp";
-import ForgotPassword from "../pages/auth/ForgotPassword";
-import ResetPassword from "../pages/auth/ResetPassword";
-import SocialLoginSuccess from "../pages/auth/SocialLoginSuccess";
-import PatientDashboard from "../pages/dashboard/PatientDashboard";
-import DoctorDashboard from "../pages/dashboard/DoctorDashboard";
-import ProtectedRoute from "../components/auth/ProtectedRoute";
-import AuthRoute from "../components/auth/AuthRoute";
+import Login from "../modules/auth/pages/Login";
+import Register from "../modules/auth/pages/Register";
+import VerifyOtp from "../modules/auth/pages/VerifyOtp";
+import ForgotPassword from "../modules/auth/pages/ForgotPassword";
+import ResetPassword from "../modules/auth/pages/ResetPassword";
+import SocialLoginSuccess from "../modules/auth/pages/SocialLoginSuccess";
+import PatientDashboard from "../modules/dashboard/pages/PatientDashboard";
+import DoctorDashboard from "../modules/dashboard/pages/DoctorDashboard";
+import ProtectedRoute from "../shared/guards/ProtectedRoute";
+import AuthRoute from "../shared/guards/AuthRoute";
 
 export default function AppRoutes(){
   return (
